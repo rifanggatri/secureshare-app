@@ -2,7 +2,7 @@
 {% block box %}
 <h2>Masuk</h2>
 <p class="hint">Gunakan akun yang sudah terdaftar.</p>
-<form method="post">
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label for="u">Username</label><input id="u" name="username" placeholder="contoh: dafa" required autofocus>
   <label for="p">Password</label><input id="p" name="password" type="password" required>
   <div style="height:18px"></div>

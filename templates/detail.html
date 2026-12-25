@@ -12,7 +12,7 @@
       <div>Tanda tangan</div><div>RSA-PSS dengan SHA-256</div>
       {% if f.note %}<div>Catatan</div><div>"{{ f.note }}"</div>{% endif %}
     </div>
-    <form method="post">
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Password akun Anda</label>
       <input type="password" name="password" placeholder="Untuk membuka kunci privat" required>
       <div style="display:flex;gap:10px;margin-top:14px">

@@ -15,7 +15,7 @@ SECRET_TEXT = b"Isi rahasia data uji: nilai akhir kriptografi = A"
 
 @pytest.fixture()
 def client(tmp_path):
-    appmod.app.config.update(TESTING=True)
+    appmod.app.config.update(TESTING=True, CSRF_ENABLED=False)
     appmod.app.instance_path = str(tmp_path)
     with appmod.app.app_context():
         init_db()
@@ -126,3 +126,20 @@ def test_ganti_password_file_lama_tetap_bisa_dibuka(client):
     client.get("/logout")
     assert login(client, "bob", "bob-uji-1234").status_code == 200   # login lama ditolak (tetap di halaman login)
     assert login(client, "bob", "bob-baru-5678").status_code == 302  # login baru berhasil (redirect)
+
+
+def test_form_tanpa_token_csrf_ditolak(client):
+    import re
+    appmod.app.config["CSRF_ENABLED"] = True
+    try:
+        # Tanpa token → 400
+        assert client.post("/", data={"username": "x", "password": "y"}).status_code == 400
+        # Dengan token dari halaman → diproses normal (login gagal biasa, bukan 400)
+        page = client.get("/").data.decode()
+        token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
+        r = client.post("/", data={"username": "x", "password": "y", "csrf_token": token})
+        assert r.status_code == 200
+        # Token palsu → 400
+        assert client.post("/", data={"username": "x", "password": "y", "csrf_token": "palsu"}).status_code == 400
+    finally:
+        appmod.app.config["CSRF_ENABLED"] = False

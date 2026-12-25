@@ -11,8 +11,8 @@
   </div>
   <div class="card"><h2>Kunci privat</h2>
     <div class="alert info">🔐 Tersimpan terenkripsi AES-256-GCM dengan kunci turunan password (PBKDF2-HMAC-SHA256, {{ '{:,}'.format(iterations).replace(',', '.') }} iterasi). Tidak pernah ditampilkan atau diunduh.</div>
-        <h2 style="margin-top:18px">Ganti password</h2>
-    <form method="post" action="{{ url_for('change_password') }}">
+    <h2 style="margin-top:18px">Ganti password</h2>
+    <form method="post" action="{{ url_for('change_password') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Password lama</label><input type="password" name="old_password" required>
       <label>Password baru</label><input type="password" name="new_password" minlength="8" required>
       <label>Ulangi password baru</label><input type="password" name="confirm_password" required>

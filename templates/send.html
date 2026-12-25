@@ -3,7 +3,7 @@
 {% block content %}
 <div class="grid g2">
   <div class="card">
-    <form method="post" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Penerima</label>
       <select name="recipient" required><option value="">— pilih pengguna —</option>
         {% for r in recipients %}<option value="{{ r.id }}">{{ r.username }} ({{ r.full_name }})</option>{% endfor %}</select>

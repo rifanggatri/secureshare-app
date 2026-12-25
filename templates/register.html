@@ -2,7 +2,7 @@
 {% block box %}
 <h2>Buat Akun</h2>
 <p class="hint">Pasangan kunci RSA-2048 akan dibuat otomatis untuk akun Anda.</p>
-<form method="post">
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Nama lengkap</label><input name="full_name" value="{{ request.form.full_name }}" required>
   <label>Username</label><input name="username" value="{{ request.form.username }}" required>
   <label>Password</label><input name="password" type="password" minlength="8" required>

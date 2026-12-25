@@ -5,6 +5,7 @@ Jalankan:  flask --app app init-db
            flask --app app create-admin
            flask --app app run --debug
 """
+import hmac
 import io
 import os
 import secrets
@@ -29,6 +30,7 @@ app.config["SECRET_KEY"] = os.environ.get("SECURESHARE_SECRET_KEY") or secrets.t
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_MB * 1024 * 1024
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["CSRF_ENABLED"] = True
 app.teardown_appcontext(close_db)
 
 
@@ -68,6 +70,25 @@ def login_required(role=None):
     return deco
 
 
+# --------------------------------------------------------------------------
+# Proteksi CSRF
+# --------------------------------------------------------------------------
+def csrf_token():
+    """Token acak per sesi; disisipkan sebagai input tersembunyi di setiap form."""
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return session["csrf_token"]
+
+
+@app.before_request
+def check_csrf():
+    if request.method == "POST" and app.config["CSRF_ENABLED"]:
+        sent = request.form.get("csrf_token", "")
+        expected = session.get("csrf_token", "")
+        if not expected or not hmac.compare_digest(sent, expected):
+            abort(400)
+
+
 @app.template_filter("size")
 def human_size(n):
     for unit in ("B", "KB", "MB"):
@@ -83,7 +104,7 @@ def hex_preview(b, n=24):
 
 @app.context_processor
 def inject():
-    return {"me": g.get("user")}
+    return {"me": g.get("user"), "csrf_token": csrf_token}
 
 
 # --------------------------------------------------------------------------
@@ -108,6 +129,7 @@ def login():
         if user and user["is_active"] and bcrypt.checkpw(password.encode(), user["password_hash"]):
             session.clear()
             session["uid"] = user["id"]
+            session["csrf_token"] = secrets.token_urlsafe(32)
             log("Login", "berhasil masuk", "Sukses", user=user)
             return redirect(url_for("admin_users" if user["role"] == "admin" else "dashboard"))
         log("Login", "username atau password salah", "Gagal", username=username or "(kosong)")
@@ -365,6 +387,11 @@ def admin_storage():
         "SELECT f.id, f.size, f.nonce, f.wrapped_key, f.ciphertext, f.signature, s.username AS sender, r.username AS recipient "
         "FROM files f JOIN users s ON s.id=f.sender_id JOIN users r ON r.id=f.recipient_id ORDER BY f.id DESC").fetchall()
     return render_template("admin_storage.html", rows=rows)
+
+
+@app.errorhandler(400)
+def bad_request(_e):
+    return render_template("error.html", code=400, msg="Permintaan ditolak: token keamanan form tidak valid atau kedaluwarsa. Muat ulang halaman lalu coba lagi."), 400
 
 
 @app.errorhandler(403)
