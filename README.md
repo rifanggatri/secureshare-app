@@ -80,7 +80,7 @@ Sertifikat self-signed dibuat otomatis di `instance/` saat pertama dijalankan, s
 ## Pengujian
 
 ```bash
-python -m pytest -v                    # 13 uji: unit kriptografi + alur aplikasi
+python -m pytest -v                    # 15 uji: unit kriptografi + alur aplikasi
 python scripts/demo_before_after.py    # bukti data sebelum/sesudah, serangan, dan waktu proses
 ```
 
