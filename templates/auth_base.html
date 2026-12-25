@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} – SecureShare</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="auth">
+  <section class="hero">
+    <h1>🔒 SecureShare</h1>
+    <p>Berbagi file antar pengguna dengan enkripsi hybrid RSA–AES dan tanda tangan digital. Hanya penerima yang dituju yang dapat membuka file, dan setiap perubahan file dapat terdeteksi.</p>
+    <ul>
+      <li>File dienkripsi AES-256-GCM sebelum disimpan</li>
+      <li>Kunci file dibungkus RSA-OAEP milik penerima</li>
+      <li>Keaslian dicek dengan tanda tangan RSA-PSS + SHA-256</li>
+    </ul>
+  </section>
+  <section class="form"><div class="box">
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="alert {{ cat }}">{{ msg }}</div>{% endfor %}
+    {% block box %}{% endblock %}
+  </div></section>
+</div>
+</body>
+</html>

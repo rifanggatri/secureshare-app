@@ -1,0 +1,5 @@
+SURAT KETERANGAN (DATA UJI)
+Nomor   : 015/UJI/XII/2026
+Nama    : Mahasiswa Contoh
+NIM     : A11.0000.00000
+Isi     : Dokumen ini hanya data uji untuk proyek SecureShare.

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% block title %}Kirim File{% endblock %}
+{% block heading %}Kirim File{% endblock %}{% block sub %}File dienkripsi dan ditandatangani sebelum disimpan di server.{% endblock %}
+{% block content %}
+<div class="grid g2">
+  <div class="card">
+    <form method="post" enctype="multipart/form-data">
+      <label>Penerima</label>
+      <select name="recipient" required><option value="">— pilih pengguna —</option>
+        {% for r in recipients %}<option value="{{ r.id }}">{{ r.username }} ({{ r.full_name }})</option>{% endfor %}</select>
+      <label>File</label><input type="file" name="file" required><div class="hint">Maksimal 50 MB · semua jenis file</div>
+      <label>Catatan (opsional)</label><textarea name="note" rows="2" maxlength="200"></textarea>
+      <label>Konfirmasi password</label><input type="password" name="password" placeholder="Untuk membuka kunci privat Anda saat menandatangani" required>
+      <div style="height:16px"></div>
+      <button class="btn">🔒 Enkripsi, Tandatangani &amp; Kirim</button>
+    </form>
+  </div>
+  <div class="card"><h2>Yang terjadi saat tombol ditekan</h2>
+    <ol class="steps">
+      <li>Kunci privat Anda dibuka dengan password, lalu hash SHA-256 file ditandatangani (RSA-PSS).</li>
+      <li>Sistem membuat kunci AES-256 dan nonce 96-bit acak khusus file ini.</li>
+      <li>Isi file dienkripsi AES-GCM (sekaligus mendapat tag integritas).</li>
+      <li>Kunci AES dienkripsi dengan kunci publik RSA penerima (OAEP).</li>
+      <li>Ciphertext, kunci terbungkus, nonce, dan tanda tangan disimpan di SQLite.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}

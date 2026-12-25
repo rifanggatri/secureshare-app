@@ -1,0 +1,41 @@
+{% extends 'base.html' %}{% block title %}Detail File{% endblock %}
+{% block heading %}Detail File{% endblock %}{% block sub %}<a href="{{ url_for('inbox') }}">← Kembali ke kotak masuk</a>{% endblock %}
+{% block content %}
+<div class="grid g2">
+  <div class="card">
+    <h2>{{ f.filename }}</h2>
+    <div class="kv">
+      <div>Pengirim</div><div>{{ f.sender }} ({{ f.sender_name }})</div>
+      <div>Diterima</div><div>{{ f.created_at[:16] }}</div>
+      <div>Ukuran</div><div>{{ f.size|size }}</div>
+      <div>Enkripsi</div><div>AES-256-GCM · kunci dibungkus RSA-OAEP 2048</div>
+      <div>Tanda tangan</div><div>RSA-PSS dengan SHA-256</div>
+      {% if f.note %}<div>Catatan</div><div>"{{ f.note }}"</div>{% endif %}
+    </div>
+    <form method="post">
+      <label>Password akun Anda</label>
+      <input type="password" name="password" placeholder="Untuk membuka kunci privat" required>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn" name="action" value="verify">🔓 Dekripsi &amp; Verifikasi</button>
+        <button class="btn secondary" name="action" value="download">⬇️ Unduh file asli</button>
+      </div>
+    </form>
+    {% if result %}
+      {% if result.ok %}
+        <div class="alert ok">✅ <b>File asli dan utuh.</b> Tanda tangan valid dari <b>{{ f.sender }}</b>.<br><span class="mono">SHA-256: {{ result.sha }}</span></div>
+        {% if result.preview %}<div class="hint">Pratinjau isi (hasil dekripsi):</div><pre class="preview">{{ result.preview }}</pre>{% endif %}
+      {% else %}
+        <div class="alert bad">❌ <b>Gagal.</b> {{ result.msg }}</div>
+      {% endif %}
+    {% endif %}
+  </div>
+  <div class="card"><h2>Langkah di sisi penerima</h2>
+    <ol class="steps">
+      <li>Kunci privat dibuka dengan password Anda (PBKDF2 → AES-GCM).</li>
+      <li>Kunci AES dibuka dengan kunci privat (RSA-OAEP).</li>
+      <li>File didekripsi AES-GCM; tag dicek otomatis.</li>
+      <li>Tanda tangan diverifikasi dengan kunci publik pengirim.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}

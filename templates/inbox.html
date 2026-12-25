@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Kotak Masuk{% endblock %}
+{% block heading %}Kotak Masuk{% endblock %}{% block sub %}File yang dikirim pengguna lain kepada Anda.{% endblock %}
+{% block content %}
+<div class="card">{% if rows %}
+<table><tr><th>Nama file</th><th>Pengirim</th><th>Ukuran</th><th>Diterima</th><th>Status</th><th></th></tr>
+{% for f in rows %}<tr><td>{{ f.filename }}</td><td>{{ f.sender }}</td><td>{{ f.size|size }}</td><td>{{ f.created_at[:16] }}</td>
+<td>{% if f.opened_at %}<span class="badge b-ok">Sudah dibuka</span>{% else %}<span class="badge b-warn">Belum dibuka</span>{% endif %}</td>
+<td><a class="btn sm" href="{{ url_for('file_detail', fid=f.id) }}">Buka</a></td></tr>{% endfor %}
+</table>{% else %}<p class="muted">Belum ada file masuk.</p>{% endif %}</div>
+{% endblock %}

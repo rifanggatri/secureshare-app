@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}File Terkirim{% endblock %}
+{% block heading %}File Terkirim{% endblock %}{% block sub %}Riwayat file yang Anda kirim.{% endblock %}
+{% block content %}
+<div class="card">{% if rows %}
+<table><tr><th>Nama file</th><th>Penerima</th><th>Ukuran</th><th>Dikirim</th><th>Status penerima</th></tr>
+{% for f in rows %}<tr><td>{{ f.filename }}</td><td>{{ f.recipient }}</td><td>{{ f.size|size }}</td><td>{{ f.created_at[:16] }}</td>
+<td>{% if f.opened_at %}<span class="badge b-ok">Sudah dibuka</span>{% else %}<span class="badge b-gray">Belum dibuka</span>{% endif %}</td></tr>{% endfor %}
+</table>{% else %}<p class="muted">Belum ada file terkirim.</p>{% endif %}</div>
+{% endblock %}

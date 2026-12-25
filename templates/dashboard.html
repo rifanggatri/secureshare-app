@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block title %}Beranda{% endblock %}
+{% block heading %}Beranda{% endblock %}{% block sub %}Selamat datang, {{ me.full_name }}.{% endblock %}
+{% block actions %}<a class="btn" href="{{ url_for('send') }}">Kirim File</a>{% endblock %}
+{% block content %}
+<div class="grid g3">
+  <div class="card stat"><div class="num">{{ unread }}</div><div class="lbl">File masuk belum dibuka</div></div>
+  <div class="card stat"><div class="num">{{ sent }}</div><div class="lbl">File terkirim</div></div>
+  <div class="card stat"><div class="num" style="color:var(--accent)">Aktif</div><div class="lbl">Kunci RSA-2048 · dibuat {{ me.created_at[:10] }}</div></div>
+</div>
+<div class="grid g2">
+  <div class="card"><h2>File masuk terbaru</h2>
+    {% if recent %}<table><tr><th>File</th><th>Dari</th><th>Waktu</th><th>Status</th></tr>
+    {% for f in recent %}<tr><td><a href="{{ url_for('file_detail', fid=f.id) }}">{{ f.filename }}</a></td><td>{{ f.sender }}</td><td>{{ f.created_at[:16] }}</td>
+      <td>{% if f.opened_at %}<span class="badge b-ok">Sudah dibuka</span>{% else %}<span class="badge b-warn">Belum dibuka</span>{% endif %}</td></tr>{% endfor %}
+    </table>{% else %}<p class="muted">Belum ada file masuk.</p>{% endif %}
+  </div>
+  <div class="card"><h2>Cara kerja pengiriman</h2>
+    <ol class="steps">
+      <li>File dienkripsi AES-256-GCM dengan kunci acak.</li>
+      <li>Kunci AES dibungkus kunci publik RSA penerima.</li>
+      <li>Hash SHA-256 file ditandatangani kunci privat Anda.</li>
+      <li>Penerima membuka kunci AES, mendekripsi, lalu memverifikasi tanda tangan.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}

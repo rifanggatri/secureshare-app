@@ -1,0 +1,12 @@
+{% extends 'auth_base.html' %}{% block title %}Masuk{% endblock %}
+{% block box %}
+<h2>Masuk</h2>
+<p class="hint">Gunakan akun yang sudah terdaftar.</p>
+<form method="post">
+  <label for="u">Username</label><input id="u" name="username" placeholder="contoh: dafa" required autofocus>
+  <label for="p">Password</label><input id="p" name="password" type="password" required>
+  <div style="height:18px"></div>
+  <button class="btn block">Masuk</button>
+</form>
+<p style="margin-top:14px;font-size:14px">Belum punya akun? <a href="{{ url_for('register') }}">Daftar di sini</a></p>
+{% endblock %}

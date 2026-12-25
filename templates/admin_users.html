@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block title %}Kelola Pengguna{% endblock %}
+{% block heading %}Kelola Pengguna{% endblock %}{% block sub %}Admin mengelola akun, tetapi tidak dapat membaca isi file pengguna.{% endblock %}
+{% block content %}
+<div class="grid g3">
+  <div class="card stat"><div class="num">{{ stats.users }}</div><div class="lbl">Pengguna terdaftar</div></div>
+  <div class="card stat"><div class="num">{{ stats.files }}</div><div class="lbl">File tersimpan (terenkripsi)</div></div>
+  <div class="card stat"><div class="num">{{ stats.fails }}</div><div class="lbl">Login gagal 24 jam terakhir</div></div>
+</div>
+<div class="card"><table>
+<tr><th>Username</th><th>Nama</th><th>Peran</th><th>Sidik jari kunci publik</th><th>Status</th><th>Aksi</th></tr>
+{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ 'Admin' if u.role=='admin' else 'Pengguna' }}</td>
+<td class="mono">{% if fps[u.id] %}{{ fps[u.id][:5] }}…{{ fps[u.id][-5:] }}{% else %}—{% endif %}</td>
+<td>{% if u.is_active %}<span class="badge b-ok">Aktif</span>{% else %}<span class="badge b-gray">Nonaktif</span>{% endif %}</td>
+<td>{% if u.role=='user' %}<form method="post" action="{{ url_for('admin_toggle', uid=u.id) }}" class="inline"><button class="btn sm {{ 'secondary' if u.is_active }}">{{ 'Nonaktifkan' if u.is_active else 'Aktifkan' }}</button></form>{% else %}—{% endif %}</td></tr>{% endfor %}
+</table><div class="hint" style="margin-top:10px">Tidak ada tombol "lihat isi file": admin memang tidak memiliki kunci privat pengguna.</div></div>
+{% endblock %}

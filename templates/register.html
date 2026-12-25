@@ -1,0 +1,15 @@
+{% extends 'auth_base.html' %}{% block title %}Daftar{% endblock %}
+{% block box %}
+<h2>Buat Akun</h2>
+<p class="hint">Pasangan kunci RSA-2048 akan dibuat otomatis untuk akun Anda.</p>
+<form method="post">
+  <label>Nama lengkap</label><input name="full_name" value="{{ request.form.full_name }}" required>
+  <label>Username</label><input name="username" value="{{ request.form.username }}" required>
+  <label>Password</label><input name="password" type="password" minlength="8" required>
+  <div class="hint">Password juga dipakai untuk membuka kunci privat Anda. Jika lupa, file lama tidak bisa dibuka.</div>
+  <label>Ulangi password</label><input name="confirm" type="password" required>
+  <div style="height:18px"></div>
+  <button class="btn block">Daftar &amp; Buat Kunci</button>
+</form>
+<p style="margin-top:14px;font-size:14px">Sudah punya akun? <a href="{{ url_for('login') }}">Masuk</a></p>
+{% endblock %}

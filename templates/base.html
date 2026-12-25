@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} – SecureShare</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">🔒</div>SecureShare</div>
+    {% set ep = request.endpoint %}
+    {% if me.role == 'admin' %}
+      <div class="nav-label">Administrasi</div>
+      <nav class="nav">
+        <a href="{{ url_for('admin_users') }}" class="{{ 'active' if ep=='admin_users' }}"><span class="ico">👥</span>Kelola Pengguna</a>
+        <a href="{{ url_for('admin_logs') }}" class="{{ 'active' if ep=='admin_logs' }}"><span class="ico">📜</span>Log Aktivitas</a>
+        <a href="{{ url_for('admin_storage') }}" class="{{ 'active' if ep=='admin_storage' }}"><span class="ico">🗄️</span>Penyimpanan File</a>
+      </nav>
+    {% else %}
+      <div class="nav-label">Menu</div>
+      <nav class="nav">
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep=='dashboard' }}"><span class="ico">🏠</span>Beranda</a>
+        <a href="{{ url_for('send') }}" class="{{ 'active' if ep=='send' }}"><span class="ico">📤</span>Kirim File</a>
+        <a href="{{ url_for('inbox') }}" class="{{ 'active' if ep in ('inbox','file_detail') }}"><span class="ico">📥</span>Kotak Masuk</a>
+        <a href="{{ url_for('sent') }}" class="{{ 'active' if ep=='sent' }}"><span class="ico">🗂️</span>File Terkirim</a>
+        <a href="{{ url_for('keys') }}" class="{{ 'active' if ep=='keys' }}"><span class="ico">🔑</span>Kunci &amp; Keamanan</a>
+      </nav>
+    {% endif %}
+    <div class="me"><b>{{ me.username }}</b>{{ 'Administrator' if me.role=='admin' else me.full_name }} · <a href="{{ url_for('logout') }}">Keluar</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1>{% block heading %}{% endblock %}</h1><p>{% block sub %}{% endblock %}</p></div>
+      <div>{% block actions %}{% endblock %}</div>
+    </div>
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="alert {{ cat }} flash">{{ msg }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

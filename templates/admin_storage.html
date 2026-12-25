@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}Penyimpanan File{% endblock %}
+{% block heading %}Penyimpanan File{% endblock %}{% block sub %}Isi tabel <code>files</code> sebagaimana dilihat admin: hanya ciphertext.{% endblock %}
+{% block content %}
+<div class="alert info">Halaman ini membuktikan bahwa admin dan siapa pun yang membuka basis data tidak dapat membaca isi file.</div>
+<div class="card"><table>
+<tr><th>ID</th><th>Pengirim → Penerima</th><th>Ukuran</th><th>Nonce</th><th>Kunci AES terbungkus</th><th>Tanda tangan</th></tr>
+{% for f in rows %}<tr><td>#{{ f.id }}</td><td>{{ f.sender }} → {{ f.recipient }}</td><td>{{ f.size|size }}</td>
+<td class="mono">{{ f.nonce|hexpreview(6) }}</td><td class="mono">{{ f.wrapped_key|hexpreview(6) }}</td><td class="mono">{{ f.signature|hexpreview(6) }}</td></tr>{% endfor %}
+</table></div>
+{% if rows %}<div class="card"><h2>Contoh isi kolom ciphertext (file #{{ rows[0].id }})</h2>
+<div class="cipher">{{ rows[0].ciphertext|hexpreview(160) }}</div>
+<div class="hint">Tanpa kunci privat penerima, data ini tidak dapat diubah kembali menjadi file asli.</div></div>{% endif %}
+{% endblock %}

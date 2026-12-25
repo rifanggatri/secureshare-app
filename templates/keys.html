@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block title %}Kunci & Keamanan{% endblock %}
+{% block heading %}Kunci &amp; Keamanan{% endblock %}{% block sub %}Informasi pasangan kunci RSA akun Anda.{% endblock %}
+{% block content %}
+<div class="grid g2">
+  <div class="card"><h2>Kunci publik Anda</h2>
+    <div class="kv"><div>Algoritma</div><div>RSA 2048-bit</div><div>Dibuat</div><div>{{ me.created_at[:16] }}</div>
+      <div>Sidik jari</div><div class="mono" style="word-break:break-all">SHA256: {{ fp[:23] }}…{{ fp[-11:] }}</div></div>
+    <div style="height:12px"></div>
+    <div class="cipher">{{ pub }}</div>
+    <div class="hint">Kunci publik boleh diketahui siapa saja. Pengguna lain memakainya untuk mengirim file kepada Anda.</div>
+  </div>
+  <div class="card"><h2>Kunci privat</h2>
+    <div class="alert info">🔐 Tersimpan terenkripsi AES-256-GCM dengan kunci turunan password (PBKDF2-HMAC-SHA256, {{ '{:,}'.format(iterations).replace(',', '.') }} iterasi). Tidak pernah ditampilkan atau diunduh.</div>
+    <p class="hint">Fitur ganti password (enkripsi ulang kunci privat) dijadwalkan pada tahap berikutnya.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Log Aktivitas{% endblock %}
+{% block heading %}Log Aktivitas{% endblock %}{% block sub %}Catatan peristiwa penting (metadata saja, tanpa isi file maupun password).{% endblock %}
+{% block content %}
+<div class="card"><table>
+<tr><th>Waktu</th><th>Pengguna</th><th>Aktivitas</th><th>Detail</th><th>Hasil</th></tr>
+{% for r in rows %}<tr><td>{{ r.created_at[5:16] }}</td><td>{{ r.username or '—' }}</td><td>{{ r.action }}</td><td>{{ r.detail }}</td>
+<td><span class="badge {{ 'b-ok' if r.result=='Sukses' else 'b-bad' }}">{{ r.result }}</span></td></tr>{% endfor %}
+</table></div>
+{% endblock %}
