@@ -1,6 +1,8 @@
 # basis data & data runtime (berisi data pengguna) — jangan di-commit
 instance/
 *.db
+instance-*/
+*.pem
 # rahasia lingkungan
 .env
 # Python

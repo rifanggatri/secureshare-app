@@ -428,6 +428,9 @@ def init_db_cmd():
 def create_admin_cmd(username, password):
     """Buat akun admin (password diketik saat dijalankan, tidak disimpan di repo)."""
     init_db()
+    if get_db().execute("SELECT 1 FROM users WHERE username=?", (username.lower(),)).fetchone():
+        click.echo(f"Akun '{username}' sudah ada di basis data, tidak dibuat ulang.")
+        return
     pw_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=BCRYPT_ROUNDS))
     get_db().execute("INSERT INTO users (username, full_name, role, password_hash) VALUES (?,?,?,?)",
                      (username.lower(), "Administrator", "admin", pw_hash))
