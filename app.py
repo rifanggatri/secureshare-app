@@ -30,6 +30,8 @@ app.config["SECRET_KEY"] = os.environ.get("SECURESHARE_SECRET_KEY") or secrets.t
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_MB * 1024 * 1024
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+# Saat dijalankan dengan HTTPS (SECURESHARE_HTTPS=1 di .env), cookie sesi hanya dikirim lewat HTTPS.
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SECURESHARE_HTTPS") == "1"
 app.config["CSRF_ENABLED"] = True
 app.teardown_appcontext(close_db)
 

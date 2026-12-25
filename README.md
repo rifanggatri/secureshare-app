@@ -8,13 +8,13 @@ Prototipe antarmuka (Tugas 4): https://rifanggatri.github.io/secureshare-prototy
 
 ## Skema kriptografi
 
-| Kebutuhan | Algoritma |
-|---|---|
-| Kerahasiaan isi file | AES-256-GCM, kunci dan nonce 96-bit acak per file, metadata (pengirim, penerima, nama file) sebagai AAD |
-| Distribusi kunci file | RSA-2048 OAEP (MGF1-SHA256) dengan kunci publik penerima |
-| Keaslian dan keutuhan | Tanda tangan RSA-PSS atas hash SHA-256 file asli |
-| Password login | bcrypt (cost 12) |
-| Proteksi kunci privat | PBKDF2-HMAC-SHA256 600.000 iterasi → AES-256-GCM |
+| Kebutuhan             | Algoritma                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| Kerahasiaan isi file  | AES-256-GCM, kunci dan nonce 96-bit acak per file, metadata (pengirim, penerima, nama file) sebagai AAD |
+| Distribusi kunci file | RSA-2048 OAEP (MGF1-SHA256) dengan kunci publik penerima                                                |
+| Keaslian dan keutuhan | Tanda tangan RSA-PSS atas hash SHA-256 file asli                                                        |
+| Password login        | bcrypt (cost 12)                                                                                        |
+| Proteksi kunci privat | PBKDF2-HMAC-SHA256 600.000 iterasi → AES-256-GCM                                                        |
 
 Semua algoritma memakai pustaka [cryptography](https://cryptography.io) dan [bcrypt](https://pypi.org/project/bcrypt/). Tidak ada algoritma yang ditulis ulang dari nol.
 
@@ -66,6 +66,16 @@ flask --app app run
 ```
 
 Buka http://127.0.0.1:5000, daftarkan minimal dua akun pengguna, lalu coba kirim dan buka file.
+
+## Menjalankan dengan HTTPS (untuk demo)
+
+```bash
+# di .env: SECURESHARE_HTTPS=1
+python run_https.py          # https://127.0.0.1:5000
+python run_https.py --lan    # agar bisa diakses perangkat lain di jaringan yang sama
+```
+
+Sertifikat self-signed dibuat otomatis di `instance/` saat pertama dijalankan, sehingga browser menampilkan peringatan. Pilih "Advanced → Continue". Koneksi tetap terenkripsi TLS 1.3.
 
 ## Pengujian
 
