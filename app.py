@@ -291,6 +291,37 @@ def keys():
                            pub=g.user["public_key_pem"].decode(), iterations=cu.PBKDF2_ITERATIONS)
 
 
+@app.route("/keys/password", methods=["POST"])
+@login_required("user")
+def change_password():
+    old = request.form.get("old_password", "")
+    new = request.form.get("new_password", "")
+    confirm = request.form.get("confirm_password", "")
+    if len(new) < 8:
+        flash("Password baru minimal 8 karakter.", "bad")
+        return redirect(url_for("keys"))
+    if new != confirm:
+        flash("Konfirmasi password baru tidak sama.", "bad")
+        return redirect(url_for("keys"))
+    if not bcrypt.checkpw(old.encode(), g.user["password_hash"]):
+        log("Ganti password", "password lama salah", "Gagal")
+        flash("Password lama salah.", "bad")
+        return redirect(url_for("keys"))
+    # Buka kunci privat dengan password lama, lalu enkripsi ulang dengan password baru.
+    # Pasangan kunci RSA tetap sama, sehingga file lama tetap bisa dibuka.
+    priv = cu.unlock_private_key(g.user["enc_private_key"], g.user["kdf_salt"], g.user["key_nonce"], old)
+    prot = cu.protect_private_key(priv, new)
+    del priv
+    get_db().execute(
+        "UPDATE users SET password_hash=?, enc_private_key=?, kdf_salt=?, key_nonce=? WHERE id=?",
+        (bcrypt.hashpw(new.encode(), bcrypt.gensalt(rounds=BCRYPT_ROUNDS)), prot["enc_private_key"],
+         prot["kdf_salt"], prot["key_nonce"], g.user["id"]))
+    get_db().commit()
+    log("Ganti password", "kunci privat dienkripsi ulang", "Sukses")
+    flash("Password diganti. Kunci privat dienkripsi ulang dengan password baru; file lama tetap bisa dibuka.", "ok")
+    return redirect(url_for("keys"))
+
+
 # --------------------------------------------------------------------------
 # Admin
 # --------------------------------------------------------------------------

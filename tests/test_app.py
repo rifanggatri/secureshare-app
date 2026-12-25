@@ -101,3 +101,28 @@ def test_login_dikunci_setelah_5_kali_gagal(client):
         login(client, "alice", "tebakan")
     r = login(client, "alice", "alice-uji-123")
     assert r.status_code == 429
+
+
+def test_ganti_password_file_lama_tetap_bisa_dibuka(client):
+    register(client, "alice", "alice-uji-123")
+    register(client, "bob", "bob-uji-1234")
+    login(client, "alice", "alice-uji-123")
+    client.post("/send", data={"recipient": uid("bob"), "password": "alice-uji-123",
+                               "file": (io.BytesIO(SECRET_TEXT), "rahasia.txt")},
+                content_type="multipart/form-data")
+    client.get("/logout")
+    login(client, "bob", "bob-uji-1234")
+    r = client.post("/keys/password", data={"old_password": "tebakan-salah", "new_password": "bob-baru-5678",
+                                             "confirm_password": "bob-baru-5678"}, follow_redirects=True)
+    assert "Password lama salah".encode() in r.data
+    r = client.post("/keys/password", data={"old_password": "bob-uji-1234", "new_password": "bob-baru-5678",
+                                             "confirm_password": "bob-baru-5678"}, follow_redirects=True)
+    assert "Password diganti".encode() in r.data
+    # password lama tidak lagi membuka kunci privat, password baru membuka file lama
+    r = client.post("/file/1", data={"password": "bob-uji-1234", "action": "verify"})
+    assert "Password salah".encode() in r.data
+    r = client.post("/file/1", data={"password": "bob-baru-5678", "action": "download"})
+    assert r.data == SECRET_TEXT
+    client.get("/logout")
+    assert login(client, "bob", "bob-uji-1234").status_code == 200   # login lama ditolak (tetap di halaman login)
+    assert login(client, "bob", "bob-baru-5678").status_code == 302  # login baru berhasil (redirect)
