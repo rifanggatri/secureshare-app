@@ -1,0 +1,11 @@
+# basis data & data runtime (berisi data pengguna) — jangan di-commit
+instance/
+*.db
+# rahasia lingkungan
+.env
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
